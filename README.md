@@ -1,6 +1,6 @@
 # Metcha Slope: a module for VCV Rack 2
 
-A 20 HP dual function generator inspired by the "analog computer" style of
+A dual function generator inspired by the "analog computer" style of
 Eurorack modules: two function channels (envelope / LFO / slew), two
 attenuverters with offsets, and a mix bus with SUM, INV and OR outputs.
 Name, panel and code are original. Three panel themes (Black by default,
