@@ -9,6 +9,8 @@ White and Gray) can be selected from the right-click menu under
 
 ![Panel](res/preview.png)
 
+📖 **Full manual:** [English](docs/MANUAL.md) · [Español](docs/MANUAL.es.md)
+
 ## Controls
 
 **Channels 1 and 4 (function)**
