@@ -1,0 +1,7 @@
+build/
+dist/
+dep/
+*.so
+*.dll
+*.dylib
+tests/test_dsp

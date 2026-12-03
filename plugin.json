@@ -1,0 +1,23 @@
+{
+  "slug": "Metcha",
+  "name": "Metcha",
+  "version": "2.1.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Metcha",
+  "author": "Pablo",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "MetchaSlope",
+      "name": "Metcha Slope",
+      "description": "Dual function generator: envelopes, LFOs, slew, mixer and analog logic",
+      "tags": ["Function Generator", "Envelope Generator", "LFO", "Slew Limiter", "Mixer", "Attenuator", "Logic"]
+    }
+  ]
+}
