@@ -41,7 +41,7 @@ White and Gray) can be selected from the right-click menu under
 
 ## Installing
 
-1. Download the `.vcvplugin` for your system (Windows, Linux, or macOS Intel / Apple Silicon).
+1. Download the `.vcvplugin` for your system (Windows, Linux, or macOS Intel / Apple Silicon) from the [latest release](https://github.com/inforlk/Metcha-Slope/releases/latest).
 2. Copy it into the `plugins-<os>-<cpu>` folder of your Rack user folder (in Rack: *Help → Open user folder*).
 3. Restart Rack. The module shows up in the browser as **Metcha Slope** (brand *Metcha*).
 
