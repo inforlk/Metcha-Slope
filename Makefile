@@ -8,7 +8,7 @@ LDFLAGS +=
 
 SOURCES += $(wildcard src/*.cpp)
 
-DISTRIBUTABLES += $(wildcard res/*.svg)
+DISTRIBUTABLES += $(wildcard res/*.svg) $(wildcard res/knobs/*.svg)
 DISTRIBUTABLES += $(wildcard LICENSE*)
 
 include $(RACK_DIR)/plugin.mk

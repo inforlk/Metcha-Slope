@@ -78,29 +78,29 @@ struct MetchaSlope : Module {
 
 			configInput(ids[c].trigIn, "Trigger " + n);
 			configInput(ids[c].sigIn, "Signal " + n + " (slew)");
-			configInput(ids[c].riseIn, "Rise " + n + " CV (lineal, + = más largo)");
-			configInput(ids[c].bothIn, "Both " + n + " CV (exponencial, + = más rápido)");
-			configInput(ids[c].fallIn, "Fall " + n + " CV (lineal, + = más largo)");
+			configInput(ids[c].riseIn, "Rise " + n + " CV (linear, + = longer)");
+			configInput(ids[c].bothIn, "Both " + n + " CV (exponential, + = faster)");
+			configInput(ids[c].fallIn, "Fall " + n + " CV (linear, + = longer)");
 			configInput(ids[c].cycleIn, "Cycle " + n + " gate");
 			configOutput(ids[c].unityOut, "Unity " + n);
 		}
-		configOutput(EOR_OUTPUT, "End of Rise (canal 1)");
-		configOutput(EOC_OUTPUT, "End of Cycle (canal 4)");
+		configOutput(EOR_OUTPUT, "End of Rise (channel 1)");
+		configOutput(EOC_OUTPUT, "End of Cycle (channel 4)");
 
-		configParam(ATT1_PARAM, -1.f, 1.f, 0.f, "Atenuverter 1", "%", 0.f, 100.f);
-		configParam(ATT2_PARAM, -2.f, 2.f, 0.f, "Atenuverter 2 (con ganancia hasta x2)", "%", 0.f, 100.f);
-		configParam(ATT3_PARAM, -2.f, 2.f, 0.f, "Atenuverter 3 (con ganancia hasta x2)", "%", 0.f, 100.f);
-		configParam(ATT4_PARAM, -1.f, 1.f, 0.f, "Atenuverter 4", "%", 0.f, 100.f);
-		configInput(SIG2_INPUT, "Signal 2 (normalizada a +10 V)");
-		configInput(SIG3_INPUT, "Signal 3 (normalizada a +5 V)");
+		configParam(ATT1_PARAM, -1.f, 1.f, 0.f, "Attenuverter 1", "%", 0.f, 100.f);
+		configParam(ATT2_PARAM, -2.f, 2.f, 0.f, "Attenuverter 2 (gain up to x2)", "%", 0.f, 100.f);
+		configParam(ATT3_PARAM, -2.f, 2.f, 0.f, "Attenuverter 3 (gain up to x2)", "%", 0.f, 100.f);
+		configParam(ATT4_PARAM, -1.f, 1.f, 0.f, "Attenuverter 4", "%", 0.f, 100.f);
+		configInput(SIG2_INPUT, "Signal 2 (normalled to +10 V)");
+		configInput(SIG3_INPUT, "Signal 3 (normalled to +5 V)");
 
-		configOutput(OUT1_OUTPUT, "Variable 1 (al conectarla sale del bus)");
-		configOutput(OUT2_OUTPUT, "Variable 2 (al conectarla sale del bus)");
-		configOutput(OUT3_OUTPUT, "Variable 3 (al conectarla sale del bus)");
-		configOutput(OUT4_OUTPUT, "Variable 4 (al conectarla sale del bus)");
+		configOutput(OUT1_OUTPUT, "Variable 1 (patching removes it from the bus)");
+		configOutput(OUT2_OUTPUT, "Variable 2 (patching removes it from the bus)");
+		configOutput(OUT3_OUTPUT, "Variable 3 (patching removes it from the bus)");
+		configOutput(OUT4_OUTPUT, "Variable 4 (patching removes it from the bus)");
 		configOutput(SUM_OUTPUT, "SUM");
-		configOutput(INV_OUTPUT, "INV (SUM invertida)");
-		configOutput(OR_OUTPUT, "OR (máximo, 0-10 V)");
+		configOutput(INV_OUTPUT, "INV (inverted SUM)");
+		configOutput(OR_OUTPUT, "OR (maximum, 0-10 V)");
 
 		configBypass(SIG1_INPUT, UNITY1_OUTPUT);
 		configBypass(SIG4_INPUT, UNITY4_OUTPUT);
@@ -210,6 +210,41 @@ static const char* const THEME_FILES[3] = {
 	"res/MetchaSlope-Gray.svg",
 };
 
+// Knob con indicador negro en el tema White (el indicador blanco no se ve sobre fondo claro).
+template <typename TBase>
+struct ThemedKnob : TBase {
+	MetchaSlope* m = nullptr;
+	std::shared_ptr<window::Svg> lightSvg, darkSvg;
+	bool dark = false;
+
+	void setSvgs(const std::string& name) {
+		lightSvg = window::Svg::load(asset::system("res/ComponentLibrary/" + name + ".svg"));
+		darkSvg = window::Svg::load(asset::plugin(pluginInstance, "res/knobs/" + name + "-dark.svg"));
+	}
+	void step() override {
+		bool wantDark = m && m->theme == 1;
+		if (wantDark != dark) {
+			dark = wantDark;
+			this->setSvg(dark ? darkSvg : lightSvg);
+			this->fb->setDirty();
+		}
+		TBase::step();
+	}
+};
+struct SmallKnob : ThemedKnob<RoundBlackKnob> {
+	SmallKnob() { setSvgs("RoundBlackKnob"); }
+};
+struct LargeKnob : ThemedKnob<RoundLargeBlackKnob> {
+	LargeKnob() { setSvgs("RoundLargeBlackKnob"); }
+};
+
+template <typename TKnob>
+static TKnob* createThemedKnob(math::Vec pos, MetchaSlope* module, int paramId) {
+	TKnob* k = createParamCentered<TKnob>(pos, module, paramId);
+	k->m = module;
+	return k;
+}
+
 struct MetchaSlopeWidget : ModuleWidget {
 	int shownTheme = 0;
 
@@ -224,9 +259,9 @@ struct MetchaSlopeWidget : ModuleWidget {
 
 		using M = MetchaSlope;
 		// Canal 1
-		addParam(createParamCentered<RoundLargeBlackKnob>(layout::RISE1_PARAM, module, M::RISE1_PARAM));
-		addParam(createParamCentered<RoundLargeBlackKnob>(layout::FALL1_PARAM, module, M::FALL1_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(layout::CURVE1_PARAM, module, M::CURVE1_PARAM));
+		addParam(createThemedKnob<LargeKnob>(layout::RISE1_PARAM, module, M::RISE1_PARAM));
+		addParam(createThemedKnob<LargeKnob>(layout::FALL1_PARAM, module, M::FALL1_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::CURVE1_PARAM, module, M::CURVE1_PARAM));
 		addParam(createLightParamCentered<VCVLightBezelLatch<WhiteLight>>(layout::CYCLE1_PARAM, module, M::CYCLE1_PARAM, M::CYCLE1_LIGHT));
 		addInput(createInputCentered<PJ301MPort>(layout::TRIG1_INPUT, module, M::TRIG1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG1_INPUT, module, M::SIG1_INPUT));
@@ -238,9 +273,9 @@ struct MetchaSlopeWidget : ModuleWidget {
 		addOutput(createOutputCentered<DarkPJ301MPort>(layout::UNITY1_OUTPUT, module, M::UNITY1_OUTPUT));
 
 		// Canal 4
-		addParam(createParamCentered<RoundLargeBlackKnob>(layout::RISE4_PARAM, module, M::RISE4_PARAM));
-		addParam(createParamCentered<RoundLargeBlackKnob>(layout::FALL4_PARAM, module, M::FALL4_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(layout::CURVE4_PARAM, module, M::CURVE4_PARAM));
+		addParam(createThemedKnob<LargeKnob>(layout::RISE4_PARAM, module, M::RISE4_PARAM));
+		addParam(createThemedKnob<LargeKnob>(layout::FALL4_PARAM, module, M::FALL4_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::CURVE4_PARAM, module, M::CURVE4_PARAM));
 		addParam(createLightParamCentered<VCVLightBezelLatch<WhiteLight>>(layout::CYCLE4_PARAM, module, M::CYCLE4_PARAM, M::CYCLE4_LIGHT));
 		addInput(createInputCentered<PJ301MPort>(layout::TRIG4_INPUT, module, M::TRIG4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG4_INPUT, module, M::SIG4_INPUT));
@@ -254,10 +289,10 @@ struct MetchaSlopeWidget : ModuleWidget {
 		// Canales 2 y 3 + atenuverters
 		addInput(createInputCentered<PJ301MPort>(layout::SIG2_INPUT, module, M::SIG2_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG3_INPUT, module, M::SIG3_INPUT));
-		addParam(createParamCentered<RoundBlackKnob>(layout::ATT1_PARAM, module, M::ATT1_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(layout::ATT2_PARAM, module, M::ATT2_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(layout::ATT3_PARAM, module, M::ATT3_PARAM));
-		addParam(createParamCentered<RoundBlackKnob>(layout::ATT4_PARAM, module, M::ATT4_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::ATT1_PARAM, module, M::ATT1_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::ATT2_PARAM, module, M::ATT2_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::ATT3_PARAM, module, M::ATT3_PARAM));
+		addParam(createThemedKnob<SmallKnob>(layout::ATT4_PARAM, module, M::ATT4_PARAM));
 
 		// Salidas
 		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OUT1_OUTPUT, module, M::OUT1_OUTPUT));
