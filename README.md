@@ -84,6 +84,10 @@ Every push to GitHub also builds all platforms with GitHub Actions (`.github/wor
 * **Trigger delay / divider:** EOC 4 → TRIG 1, or EOR → TRIG 4.
 * **Offsets + mixing:** OUT 2 / OUT 3 as fixed voltage sources, and SUM to combine envelopes.
 
+### Example patch
+
+[`patches/Metcha Basico.vcv`](patches/Metcha%20Basico.vcv) (download it and open it with **File > Open**) is a basic voice using only Fundamental modules plus Metcha Slope: SEQ 3 at 120 BPM → VCO (saw) → VCF → VCA → Delay → Audio. SEQ 3 TRIG fires channel 1 as a short AR envelope on the VCA, while SUM mixes that envelope with channel 4 cycling as a slow LFO to sweep the filter cutoff. Pick your own audio device in the AUDIO module.
+
 ## License
 
 Copyright © 2026 Pablo. Licensed under the GNU General Public License v3.0 or later; see [LICENSE](LICENSE).
