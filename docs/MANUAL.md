@@ -2,7 +2,7 @@
 
 *Español: [MANUAL.es.md](MANUAL.es.md)*
 
-![Metcha Slope panel themes](../res/preview.png)
+![Metcha Slope panel](../res/preview.png)
 
 ## Contents
 
@@ -34,7 +34,6 @@ Metcha Slope is a dual function generator for VCV Rack 2, in the style of the
 - **A mix bus** with SUM, INV (inverted sum) and OR (maximum) outputs.
 - **Gate outputs**: EOR (End of Rise) on channel 1 and EOC (End of Cycle) on
   channel 4.
-- **Three panel themes**: Black (default), White and Gray.
 
 The module is monophonic (one voice per cable).
 
@@ -63,7 +62,7 @@ The panel is symmetrical:
 | **Left column** | Channel 1: TRIG, IN, CYCLE button, RISE, FALL, CURVE, the RISE / BOTH / FALL CV inputs, the CYCLE gate input, EOR and UNITY. |
 | **Right column** | Channel 4: the same controls as channel 1, but with EOC instead of EOR. |
 | **Center** | IN 2 and IN 3, and the four attenuverter knobs, numbered 1 to 4 from top to bottom. |
-| **Bottom row** | OUT 1, OUT 2, OUT 3 and OUT 4, then OR, SUM and INV. |
+| **Bottom rows** | OUT 1 to OUT 4, and below them EOR, UNITY 1, OR, SUM, INV, UNITY 4 and EOC. |
 
 ## 4. Function channels (1 and 4)
 
@@ -176,15 +175,12 @@ amplify small signals, not only attenuate them.
 | Light | Meaning |
 |---|---|
 | UNITY 1 / UNITY 4 | Green for positive voltage, red for negative. Brightness follows the level. |
-| OUT 1 … OUT 4 | Green / red for each channel's level after the attenuverter. |
-| SUM | Green / red for the SUM level. |
+| SUM | Two LEDs: green (right) for positive SUM, red (left) for negative. |
 | EOR / EOC | Yellow when the gate is high. |
 | CYCLE | Lit when cycle mode is active (from the button or the gate input). |
 
 ## 8. Right-click menu
 
-- **Panel theme**: choose **Black** (default), **White** or **Gray**. The
-  theme is saved with the patch.
 - **Bypass** (Ctrl+E): IN 1 goes straight to UNITY 1, and IN 4 to UNITY 4.
 
 ## 9. Patch ideas

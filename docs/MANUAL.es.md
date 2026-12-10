@@ -2,7 +2,7 @@
 
 *English: [MANUAL.md](MANUAL.md)*
 
-![Temas del panel de Metcha Slope](../res/preview.png)
+![Panel de Metcha Slope](../res/preview.png)
 
 ## Índice
 
@@ -36,7 +36,6 @@ tienes:
 - **Un bus de mezcla** con salidas SUM, INV (suma invertida) y OR (máximo).
 - **Salidas de gate**: EOR (End of Rise, fin de subida) en el canal 1 y EOC
   (End of Cycle, fin de ciclo) en el canal 4.
-- **Tres temas de panel**: Black (por defecto), White y Gray.
 
 El módulo es monofónico (una voz por cable).
 
@@ -66,7 +65,7 @@ El panel es simétrico:
 | **Columna izquierda** | Canal 1: TRIG, IN, botón CYCLE, RISE, FALL, CURVE, entradas de CV RISE / BOTH / FALL, entrada de gate CYCLE, EOR y UNITY. |
 | **Columna derecha** | Canal 4: los mismos controles que el canal 1, pero con EOC en lugar de EOR. |
 | **Centro** | IN 2 e IN 3, y los cuatro knobs atenuversores, numerados del 1 al 4 de arriba abajo. |
-| **Fila inferior** | OUT 1, OUT 2, OUT 3 y OUT 4, y después OR, SUM e INV. |
+| **Filas inferiores** | OUT 1 a OUT 4, y debajo EOR, UNITY 1, OR, SUM, INV, UNITY 4 y EOC. |
 
 ## 4. Canales de función (1 y 4)
 
@@ -178,15 +177,12 @@ amplificar señales pequeñas, no solo atenuarlas.
 | Luz | Significado |
 |---|---|
 | UNITY 1 / UNITY 4 | Verde para tensión positiva, roja para negativa. El brillo sigue el nivel. |
-| OUT 1 … OUT 4 | Verde / roja según el nivel de cada canal tras el atenuversor. |
-| SUM | Verde / roja según el nivel de SUM. |
+| SUM | Dos LEDs: verde (derecha) para SUM positiva, roja (izquierda) para negativa. |
 | EOR / EOC | Amarilla cuando el gate está alto. |
 | CYCLE | Encendida cuando el modo ciclo está activo (por el botón o por la entrada de gate). |
 
 ## 8. Menú del botón derecho
 
-- **Panel theme**: elige **Black** (por defecto), **White** o **Gray**. El
-  tema se guarda con el patch.
 - **Bypass** (Ctrl+E): IN 1 pasa directamente a UNITY 1, e IN 4 a UNITY 4.
 
 ## 9. Ideas de patch

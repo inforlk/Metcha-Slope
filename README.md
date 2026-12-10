@@ -3,9 +3,7 @@
 A dual function generator inspired by the "analog computer" style of
 Eurorack modules: two function channels (envelope / LFO / slew), two
 attenuverters with offsets, and a mix bus with SUM, INV and OR outputs.
-Name, panel and code are original. Three panel themes (Black by default,
-White and Gray) can be selected from the right-click menu under
-*Panel theme*; the theme is saved with the patch.
+Black panel with hand-drawn white and gold artwork.
 
 ![Panel](res/preview.png)
 
@@ -69,10 +67,10 @@ Every push to GitHub also builds all platforms with GitHub Actions (`.github/wor
 | File | Contents |
 |---|---|
 | `src/FunctionGenerator.hpp` | DSP core: function channel, log/lin/exp curves, time mapping and mix bus. |
-| `src/MetchaSlope.cpp` | Module: parameters, attenuverters, bus outputs, lights, panel and themes. |
-| `src/layout.hpp` | Component positions (generated). |
-| `res/MetchaSlope*.svg` | Panels for the three themes (text converted to paths). |
-| `tools/make_panel.py` | Generates the panels and `layout.hpp` from a single table. Edit it to change the design: `pip install fonttools && python3 tools/make_panel.py`. |
+| `src/MetchaSlope.cpp` | Module: parameters, attenuverters, bus outputs, lights and panel. |
+| `src/layout.hpp` | Component positions in mm. |
+| `res/MetchaSlope.svg` | Panel (artwork as paths). |
+| `res/knobs/*.svg` | Knobs and CYCLE button. |
 | `tests/test_dsp.cpp` | DSP tests. |
 
 ## Patch ideas

@@ -42,9 +42,6 @@ struct MetchaSlope : Module {
 		LIGHTS_LEN
 	};
 
-	// Tema del panel: 0 = Black (por defecto), 1 = White, 2 = Gray (se guarda con el patch)
-	int theme = 0;
-
 	FunctionGenerator fg[2];
 	Curve curve[2];
 	dsp::ClockDivider lightDivider;
@@ -109,18 +106,6 @@ struct MetchaSlope : Module {
 		curveDivider.setDivision(16);
 		for (int c = 0; c < 2; c++)
 			curve[c].set(0.f);
-	}
-
-	json_t* dataToJson() override {
-		json_t* root = json_object();
-		json_object_set_new(root, "theme", json_integer(theme));
-		return root;
-	}
-
-	void dataFromJson(json_t* root) override {
-		json_t* t = json_object_get(root, "theme");
-		if (t)
-			theme = math::clamp((int) json_integer_value(t), 0, 2);
 	}
 
 	void onReset() override {
@@ -204,138 +189,89 @@ struct MetchaSlope : Module {
 };
 
 // ================================================================ panel
-static const char* const THEME_FILES[3] = {
-	"res/MetchaSlope.svg",
-	"res/MetchaSlope-White.svg",
-	"res/MetchaSlope-Gray.svg",
-};
-
-// Knob con indicador negro en el tema White (el indicador blanco no se ve sobre fondo claro).
-template <typename TBase>
-struct ThemedKnob : TBase {
-	MetchaSlope* m = nullptr;
-	std::shared_ptr<window::Svg> lightSvg, darkSvg;
-	bool dark = false;
-
-	void setSvgs(const std::string& name) {
-		lightSvg = window::Svg::load(asset::system("res/ComponentLibrary/" + name + ".svg"));
-		darkSvg = window::Svg::load(asset::plugin(pluginInstance, "res/knobs/" + name + "-dark.svg"));
-	}
-	void step() override {
-		bool wantDark = m && m->theme == 1;
-		if (wantDark != dark) {
-			dark = wantDark;
-			this->setSvg(dark ? darkSvg : lightSvg);
-			this->fb->setDirty();
-		}
-		TBase::step();
+struct SlopeKnobLarge : RoundKnob {
+	SlopeKnobLarge() {
+		setSvg(Svg::load(asset::plugin(pluginInstance, "res/knobs/SlopeKnobLarge.svg")));
 	}
 };
-struct SmallKnob : ThemedKnob<RoundBlackKnob> {
-	SmallKnob() { setSvgs("RoundBlackKnob"); }
+struct SlopeKnobSmall : RoundKnob {
+	SlopeKnobSmall() {
+		setSvg(Svg::load(asset::plugin(pluginInstance, "res/knobs/SlopeKnobSmall.svg")));
+	}
 };
-struct LargeKnob : ThemedKnob<RoundLargeBlackKnob> {
-	LargeKnob() { setSvgs("RoundLargeBlackKnob"); }
+struct SlopeButton : SvgSwitch {
+	SlopeButton() {
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/knobs/SlopeButton_0.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/knobs/SlopeButton_1.svg")));
+		shadow->opacity = 0.f;
+	}
 };
-
-template <typename TKnob>
-static TKnob* createThemedKnob(math::Vec pos, MetchaSlope* module, int paramId) {
-	TKnob* k = createParamCentered<TKnob>(pos, module, paramId);
-	k->m = module;
-	return k;
-}
 
 struct MetchaSlopeWidget : ModuleWidget {
-	int shownTheme = 0;
-
 	MetchaSlopeWidget(MetchaSlope* module) {
 		setModule(module);
-		setPanel(createPanel(asset::plugin(pluginInstance, THEME_FILES[0])));
+		setPanel(createPanel(asset::plugin(pluginInstance, "res/MetchaSlope.svg")));
 
-		addChild(createWidget<ScrewBlack>(Vec(RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ScrewBlack>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ScrewBlack>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(createWidget<ScrewBlack>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<ScrewSilver>(Vec(box.size.x - 2 * RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
 		using M = MetchaSlope;
 		// Canal 1
-		addParam(createThemedKnob<LargeKnob>(layout::RISE1_PARAM, module, M::RISE1_PARAM));
-		addParam(createThemedKnob<LargeKnob>(layout::FALL1_PARAM, module, M::FALL1_PARAM));
-		addParam(createThemedKnob<SmallKnob>(layout::CURVE1_PARAM, module, M::CURVE1_PARAM));
-		addParam(createLightParamCentered<VCVLightBezelLatch<WhiteLight>>(layout::CYCLE1_PARAM, module, M::CYCLE1_PARAM, M::CYCLE1_LIGHT));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::RISE1_PARAM, module, M::RISE1_PARAM));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::FALL1_PARAM, module, M::FALL1_PARAM));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::CURVE1_PARAM, module, M::CURVE1_PARAM));
+		addParam(createParamCentered<SlopeButton>(layout::CYCLE1_PARAM, module, M::CYCLE1_PARAM));
+		addChild(createLightCentered<MediumLight<RedLight>>(layout::CYCLE1_LIGHT, module, M::CYCLE1_LIGHT));
 		addInput(createInputCentered<PJ301MPort>(layout::TRIG1_INPUT, module, M::TRIG1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG1_INPUT, module, M::SIG1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::RISE1_INPUT, module, M::RISE1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::BOTH1_INPUT, module, M::BOTH1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::FALL1_INPUT, module, M::FALL1_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::CYCLE1_INPUT, module, M::CYCLE1_INPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::EOR_OUTPUT, module, M::EOR_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::UNITY1_OUTPUT, module, M::UNITY1_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::EOR_OUTPUT, module, M::EOR_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::UNITY1_OUTPUT, module, M::UNITY1_OUTPUT));
 
 		// Canal 4
-		addParam(createThemedKnob<LargeKnob>(layout::RISE4_PARAM, module, M::RISE4_PARAM));
-		addParam(createThemedKnob<LargeKnob>(layout::FALL4_PARAM, module, M::FALL4_PARAM));
-		addParam(createThemedKnob<SmallKnob>(layout::CURVE4_PARAM, module, M::CURVE4_PARAM));
-		addParam(createLightParamCentered<VCVLightBezelLatch<WhiteLight>>(layout::CYCLE4_PARAM, module, M::CYCLE4_PARAM, M::CYCLE4_LIGHT));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::RISE4_PARAM, module, M::RISE4_PARAM));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::FALL4_PARAM, module, M::FALL4_PARAM));
+		addParam(createParamCentered<SlopeKnobLarge>(layout::CURVE4_PARAM, module, M::CURVE4_PARAM));
+		addParam(createParamCentered<SlopeButton>(layout::CYCLE4_PARAM, module, M::CYCLE4_PARAM));
+		addChild(createLightCentered<MediumLight<RedLight>>(layout::CYCLE4_LIGHT, module, M::CYCLE4_LIGHT));
 		addInput(createInputCentered<PJ301MPort>(layout::TRIG4_INPUT, module, M::TRIG4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG4_INPUT, module, M::SIG4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::RISE4_INPUT, module, M::RISE4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::BOTH4_INPUT, module, M::BOTH4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::FALL4_INPUT, module, M::FALL4_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::CYCLE4_INPUT, module, M::CYCLE4_INPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::EOC_OUTPUT, module, M::EOC_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::UNITY4_OUTPUT, module, M::UNITY4_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::EOC_OUTPUT, module, M::EOC_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::UNITY4_OUTPUT, module, M::UNITY4_OUTPUT));
 
 		// Canales 2 y 3 + atenuverters
 		addInput(createInputCentered<PJ301MPort>(layout::SIG2_INPUT, module, M::SIG2_INPUT));
 		addInput(createInputCentered<PJ301MPort>(layout::SIG3_INPUT, module, M::SIG3_INPUT));
-		addParam(createThemedKnob<SmallKnob>(layout::ATT1_PARAM, module, M::ATT1_PARAM));
-		addParam(createThemedKnob<SmallKnob>(layout::ATT2_PARAM, module, M::ATT2_PARAM));
-		addParam(createThemedKnob<SmallKnob>(layout::ATT3_PARAM, module, M::ATT3_PARAM));
-		addParam(createThemedKnob<SmallKnob>(layout::ATT4_PARAM, module, M::ATT4_PARAM));
+		addParam(createParamCentered<SlopeKnobSmall>(layout::ATT1_PARAM, module, M::ATT1_PARAM));
+		addParam(createParamCentered<SlopeKnobSmall>(layout::ATT2_PARAM, module, M::ATT2_PARAM));
+		addParam(createParamCentered<SlopeKnobSmall>(layout::ATT3_PARAM, module, M::ATT3_PARAM));
+		addParam(createParamCentered<SlopeKnobSmall>(layout::ATT4_PARAM, module, M::ATT4_PARAM));
 
 		// Salidas
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OUT1_OUTPUT, module, M::OUT1_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OUT2_OUTPUT, module, M::OUT2_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OUT3_OUTPUT, module, M::OUT3_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OUT4_OUTPUT, module, M::OUT4_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::OR_OUTPUT, module, M::OR_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::SUM_OUTPUT, module, M::SUM_OUTPUT));
-		addOutput(createOutputCentered<DarkPJ301MPort>(layout::INV_OUTPUT, module, M::INV_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::OUT1_OUTPUT, module, M::OUT1_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::OUT2_OUTPUT, module, M::OUT2_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::OUT3_OUTPUT, module, M::OUT3_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::OUT4_OUTPUT, module, M::OUT4_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::OR_OUTPUT, module, M::OR_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::SUM_OUTPUT, module, M::SUM_OUTPUT));
+		addOutput(createOutputCentered<PJ301MPort>(layout::INV_OUTPUT, module, M::INV_OUTPUT));
 
-		// Luces
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::OUT1_LIGHT, module, M::OUT1_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::OUT2_LIGHT, module, M::OUT2_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::OUT3_LIGHT, module, M::OUT3_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::OUT4_LIGHT, module, M::OUT4_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::SUM_LIGHT, module, M::SUM_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::UNITY1_LIGHT, module, M::UNITY1_LIGHT));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(layout::UNITY4_LIGHT, module, M::UNITY4_LIGHT));
-		addChild(createLightCentered<SmallLight<YellowLight>>(layout::EOR_LIGHT, module, M::EOR_LIGHT));
-		addChild(createLightCentered<SmallLight<YellowLight>>(layout::EOC_LIGHT, module, M::EOC_LIGHT));
-	}
-
-	void step() override {
-		MetchaSlope* m = dynamic_cast<MetchaSlope*>(module);
-		if (m && m->theme != shownTheme) {
-			shownTheme = m->theme;
-			SvgPanel* panel = dynamic_cast<SvgPanel*>(getPanel());
-			if (panel) {
-				panel->setBackground(Svg::load(asset::plugin(pluginInstance, THEME_FILES[shownTheme])));
-				panel->fb->setDirty();
-			}
-		}
-		ModuleWidget::step();
-	}
-
-	void appendContextMenu(Menu* menu) override {
-		MetchaSlope* m = dynamic_cast<MetchaSlope*>(module);
-		if (!m)
-			return;
-		menu->addChild(new MenuSeparator);
-		menu->addChild(createIndexSubmenuItem("Panel theme", {"Black", "White", "Gray"},
-			[=]() { return m->theme; },
-			[=](int i) { m->theme = i; }));
+		// Luces: SUM con LED rojo (negativo) y verde (positivo) separados, como en el original
+		addChild(createLightCentered<MediumLight<RedLight>>(layout::SUMNEG_LIGHT, module, M::SUM_LIGHT + 1));
+		addChild(createLightCentered<MediumLight<GreenLight>>(layout::SUMPOS_LIGHT, module, M::SUM_LIGHT + 0));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(layout::UNITY1_LIGHT, module, M::UNITY1_LIGHT));
+		addChild(createLightCentered<MediumLight<GreenRedLight>>(layout::UNITY4_LIGHT, module, M::UNITY4_LIGHT));
+		addChild(createLightCentered<MediumLight<YellowLight>>(layout::EOR_LIGHT, module, M::EOR_LIGHT));
+		addChild(createLightCentered<MediumLight<YellowLight>>(layout::EOC_LIGHT, module, M::EOC_LIGHT));
 	}
 };
 
