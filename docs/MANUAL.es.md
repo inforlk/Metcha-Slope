@@ -23,7 +23,7 @@
 ## 1. Descripción general
 
 Metcha Slope es un generador de funciones doble para VCV Rack 2, al estilo de
-los módulos de "computadora analógica" del mundo Eurorack. En un solo módulo
+los módulos de "Computadora Analógica" del mundo Eurorack. En un solo módulo
 tienes:
 
 - **Dos canales de función (1 y 4).** Cada uno puede ser una envolvente, un
