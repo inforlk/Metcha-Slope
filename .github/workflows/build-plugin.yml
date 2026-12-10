@@ -1,4 +1,4 @@
-# Compila el plugin Metcha (Slope + Vitra) para Windows, Linux y macOS (Intel y Apple Silicon)
+# Compila los plugins Metcha Slope (raíz) y Metcha Vitra (carpeta vitra/) para Windows, Linux y macOS (Intel y Apple Silicon)
 # con el toolchain de la comunidad de VCV. Los .vcvplugin quedan como
 # artefactos de cada ejecución (pestaña Actions).
 name: Build VCV Rack Plugin
@@ -19,7 +19,7 @@ defaults:
 
 jobs:
   build:
-    name: ${{ matrix.platform }}
+    name: ${{ matrix.plugin }}-${{ matrix.platform }}
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/bloodbat/rack-plugin-toolchain-win-linux
@@ -28,26 +28,28 @@ jobs:
       fail-fast: false
       matrix:
         platform: [win-x64, lin-x64]
+        plugin: [slope, vitra]
     steps:
       - uses: actions/checkout@v4
       - name: Build plugin
         run: |
-          export PLUGIN_DIR=$GITHUB_WORKSPACE
+          if [ "${{ matrix.plugin }}" = vitra ]; then export PLUGIN_DIR=$GITHUB_WORKSPACE/vitra; else export PLUGIN_DIR=$GITHUB_WORKSPACE; fi
           pushd ${{ env.rack-plugin-toolchain-dir }}
           make plugin-build-${{ matrix.platform }}
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           path: ${{ env.rack-plugin-toolchain-dir }}/plugin-build
-          name: ${{ matrix.platform }}
+          name: ${{ matrix.plugin }}-${{ matrix.platform }}
 
   build-mac:
-    name: mac-${{ matrix.platform }}
+    name: ${{ matrix.plugin }}-mac-${{ matrix.platform }}
     runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
         platform: [x64, arm64]
+        plugin: [slope, vitra]
     steps:
       - uses: actions/checkout@v4
       - name: Get Rack-SDK
@@ -61,13 +63,14 @@ jobs:
           CROSS_COMPILE_TARGET_arm64=arm64-apple-darwin
           export RACK_DIR=$HOME/Rack-SDK
           export CROSS_COMPILE=$CROSS_COMPILE_TARGET_${{ matrix.platform }}
+          if [ "${{ matrix.plugin }}" = vitra ]; then cd vitra; fi
           make dep
           make dist
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          path: dist/*.vcvplugin
-          name: mac-${{ matrix.platform }}
+          path: ${{ matrix.plugin == 'vitra' && 'vitra/dist/*.vcvplugin' || 'dist/*.vcvplugin' }}
+          name: ${{ matrix.plugin }}-mac-${{ matrix.platform }}
 
   # Cada push a main (o una etiqueta vX.Y.Z) publica o actualiza la Release
   # v<versión de plugin.json> con los .vcvplugin de todos los sistemas.
@@ -90,25 +93,66 @@ jobs:
       - name: Collect plugin packages
         run: |
           mkdir -p release
-          find _artifacts -name '*.vcvplugin' -exec cp {} release/ \;
+          find _artifacts -path '*/slope-*' -name '*.vcvplugin' -exec cp {} release/ \;
           cd release
+          for f in Metcha-*.vcvplugin; do [ -e "$f" ] && mv "$f" "MetchaSlope-${f#Metcha-}"; done
           ls -la
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          name: Metcha v${{ steps.version.outputs.version }}
+          name: Metcha Slope v${{ steps.version.outputs.version }}
           body: |
-            Metcha plugin for VCV Rack 2: Metcha Slope (function generator) and Metcha Vitra (reverb / echo texturizer).
+            Metcha Slope for VCV Rack 2.
 
             Download the `.vcvplugin` for your system, copy it into the `plugins-<os>-<cpu>` folder of your Rack user folder (Help → Open user folder) and restart Rack.
 
-            - Windows: `Metcha-*-win-x64.vcvplugin`
-            - Linux: `Metcha-*-lin-x64.vcvplugin`
-            - macOS Apple Silicon: `Metcha-*-mac-arm64.vcvplugin`
-            - macOS Intel: `Metcha-*-mac-x64.vcvplugin`
+            - Windows: `MetchaSlope-*-win-x64.vcvplugin`
+            - Linux: `MetchaSlope-*-lin-x64.vcvplugin`
+            - macOS Apple Silicon: `MetchaSlope-*-mac-arm64.vcvplugin`
+            - macOS Intel: `MetchaSlope-*-mac-x64.vcvplugin`
 
             The source code is attached below as zip and tar.gz.
+          files: release/*.vcvplugin
+          fail_on_unmatched_files: false
+
+  # Metcha Vitra se publica aparte, como Release vitra-v<versión de vitra/plugin.json>.
+  publish-vitra:
+    name: Publish Vitra release
+    if: ${{ always() && github.event_name == 'push' && needs.build.result == 'success' && needs.build-mac.result == 'success' }}
+    needs: [build, build-mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read plugin version
+        id: version
+        run: echo "version=$(jq -r .version vitra/plugin.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: _artifacts
+      - name: Collect plugin packages
+        run: |
+          mkdir -p release
+          find _artifacts -path '*/vitra-*' -name '*.vcvplugin' -exec cp {} release/ \;
+          ls -la release
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vitra-v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Metcha Vitra v${{ steps.version.outputs.version }}
+          make_latest: false
+          body: |
+            Metcha Vitra for VCV Rack 2: stereo spatial texturizer between reverb and multi-tap echo.
+
+            Download the `.vcvplugin` for your system, copy it into the `plugins-<os>-<cpu>` folder of your Rack user folder (Help → Open user folder) and restart Rack.
+
+            - Windows: `MetchaVitra-*-win-x64.vcvplugin`
+            - Linux: `MetchaVitra-*-lin-x64.vcvplugin`
+            - macOS Apple Silicon: `MetchaVitra-*-mac-arm64.vcvplugin`
+            - macOS Intel: `MetchaVitra-*-mac-x64.vcvplugin`
           files: release/*.vcvplugin
           fail_on_unmatched_files: false

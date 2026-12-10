@@ -1,0 +1,23 @@
+{
+  "slug": "MetchaVitra",
+  "name": "Metcha Vitra",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "Metcha",
+  "author": "Pablo",
+  "authorEmail": "",
+  "authorUrl": "",
+  "pluginUrl": "",
+  "manualUrl": "",
+  "sourceUrl": "",
+  "donateUrl": "",
+  "changelogUrl": "",
+  "modules": [
+    {
+      "slug": "MetchaVitra",
+      "name": "Metcha Vitra",
+      "description": "Stereo spatial texturizer: morphs between reverb and multi-tap echo",
+      "tags": ["Reverb", "Delay", "Effect"]
+    }
+  ]
+}
