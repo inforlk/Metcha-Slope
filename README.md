@@ -55,7 +55,7 @@ Black panel with hand-drawn white and gold artwork.
    ```
    export RACK_DIR=/path/to/Rack-SDK
    make            # build the plugin
-   make dist       # create dist/Metcha-<version>-<os>-<cpu>.vcvplugin
+   make dist       # create dist/MetchaSlope-<version>-<os>-<cpu>.vcvplugin
    make install    # copy it to your Rack plugins folder
    ```
 3. DSP tests without opening Rack: `make test` (checks times, curves, thresholds, EOR/EOC, 1 kHz cycling and the bus).

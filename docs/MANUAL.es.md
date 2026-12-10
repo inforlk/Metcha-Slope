@@ -229,7 +229,7 @@ rectificada.
 | Parámetro | Valor |
 |---|---|
 | Formato | Módulo de VCV Rack 2, 20 HP |
-| Slug de plugin / módulo | `Metcha` / `MetchaSlope` |
+| Slug de plugin / módulo | `MetchaSlope` / `MetchaSlope` |
 | Polifonía | Monofónico |
 | Nivel de pico de la función | 8 V |
 | Umbral de TRIG | 2,5 V al subir, 1 V para rearmar (Schmitt trigger) |

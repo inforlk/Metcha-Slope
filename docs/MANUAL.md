@@ -226,7 +226,7 @@ logic").
 | Parameter | Value |
 |---|---|
 | Format | VCV Rack 2 module, 20 HP |
-| Plugin / module slug | `Metcha` / `MetchaSlope` |
+| Plugin / module slug | `MetchaSlope` / `MetchaSlope` |
 | Polyphony | Monophonic |
 | Function peak level | 8 V |
 | TRIG threshold | 2.5 V rising, 1 V reset (Schmitt trigger) |
