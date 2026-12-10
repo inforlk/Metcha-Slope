@@ -84,7 +84,7 @@ Every push to GitHub also builds all platforms with GitHub Actions (`.github/wor
 
 ### Example patch
 
-[`patches/Slope Basic.vcv`](patches/Slope%20Basic.vcv) (download it and open it with **File > Open**) is a basic voice using only Fundamental modules plus Metcha Slope: SEQ 3 at 120 BPM → VCO (saw) → VCF → VCA → Delay → Audio. SEQ 3 TRIG fires channel 1 as a short AR envelope on the VCA, while SUM mixes that envelope with channel 4 cycling as a slow LFO to sweep the filter cutoff. Pick your own audio device in the AUDIO module.
+[`patches/Slope Basic.vcv`](https://github.com/inforlk/Metcha-Slope/raw/main/patches/Slope%20Basic.vcv) (click to download it, then open it with **File > Open**) is a basic voice using only Fundamental modules plus Metcha Slope: SEQ 3 at 120 BPM → VCO (saw) → VCF → VCA → Delay → Audio. SEQ 3 TRIG fires channel 1 as a short AR envelope on the VCA, while SUM mixes that envelope with channel 4 cycling as a slow LFO to sweep the filter cutoff. Pick your own audio device in the AUDIO module.
 
 ## License
 
