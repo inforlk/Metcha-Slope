@@ -126,6 +126,18 @@ def arrow(x1, y1, x2, y2, col=DIM, w=0.35):
     for s in (1, -1):
         line([(x2, y2), (x2 - h * math.cos(a + s * 0.6), y2 - h * math.sin(a + s * 0.6))], w, col)
 
+def text_arrows(s, x, y, size, rot, track=0.0, gap=0.6, length=1.4):
+    """Flechas en los dos extremos del texto, alineadas con su eje."""
+    h = size * 0.72
+    total = sum(G[c][0] * h * WF for c in s) + (0.16 * h + track) * (len(s) - 1)
+    ux, uy = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    cx, cy = x + uy * h / 2, y - ux * h / 2          # centro del texto (mitad de la altura)
+    d0 = total / 2 + gap
+    sx, sy = cx - ux * d0, cy - uy * d0
+    ex, ey = cx + ux * d0, cy + uy * d0
+    arrow(sx, sy, sx - ux * length, sy - uy * length)
+    arrow(ex, ey, ex + ux * length, ey + uy * length)
+
 def pm(x, y):
     for dx, plus in ((-4.4, False), (4.4, True)):
         out.append(f'<circle cx="{x+dx}" cy="{y}" r="1.55" fill="none" stroke="{WHITE}" stroke-width="0.35"/>')
@@ -147,11 +159,11 @@ def build_panel():
     line([(46.5, 19.0), (52.0, 19.0), (52.0, 25.0), (59.0, 25.0), (59.0, 27.2), (70.0, 27.2)])
     line([(67.0, 46.2), (67.0, 47.0), (70.3, 47.0), (70.3, 49.5)])
     line([(10.9, 61.5), (20.0, 61.5), (20.0, 55.0), (25.0, 55.0)])
-    out.append(f'<path d="M 47.5 31.0 A 12 12 0 0 0 49.5 54.5 L 49.5 57.0" fill="none" stroke="{WHITE}" stroke-width="0.45"/>')
-    dashed(50.3, 56.5, 61.0)
+    out.append(f'<path d="M 47.5 31.0 A 12 12 0 0 0 50.3 54.5 L 50.3 56.0" fill="none" stroke="{WHITE}" stroke-width="0.45"/>')
+    dashed(50.3, 57.2, 59.4)
     for x in (8.9, 29.7, 70.9):
         dashed(x, 83.6, 92.4)
-    line([(50.3, 71.5), (50.3, 80.0)])
+    line([(50.3, 71.5), (50.3, 80.8)])
     line([(29.7, 102.4), (29.7, 105.0), (27.5, 107.3)])
 
     # ventana de SIZE (las barras son luces)
@@ -171,23 +183,23 @@ def build_panel():
         text(c, 33.3, 12.4 + i * 3.6, 4.4)
     text("DRY/", 33.6, 24.3, 3.2); text("WET", 49.4, 24.6, 3.2)
     text("LEVEL", 20.3, 28.2, 5.0)
-    text("SIZE", 41.6, 30.2, 7.0, rot=-30)
-    arrow(38.3, 33.0, 36.8, 34.2); arrow(45.3, 29.0, 47.3, 28.2)
-    text("DIFFUSE", 66.8, 39.5, 4.0, rot=90)
+    text("SIZE", 43.4, 29.4, 7.0, rot=-30)
+    text_arrows("SIZE", 43.4, 29.4, 7.0, -30)
+    text("DIFFUSE", 65.6, 38.0, 4.0, rot=90)
     text("COUPLE", 6.3, 54.0, 4.6)
-    text("PLEXUS", 15.6, 71.0, 5.0, rot=40)
-    arrow(12.4, 67.6, 11.4, 66.6); arrow(20.5, 75.0, 21.6, 76.2)
+    text("PLEXUS", 16.2, 71.6, 5.0, rot=40)
+    text_arrows("PLEXUS", 16.2, 71.6, 5.0, 40)
     text("DECAY", 34.6, 68.0, 5.0, rot=55)
     out.append(f'<path d="M 37.9 74.5 Q 39.3 78.5 37.3 80.5" fill="none" stroke="{DIM}" stroke-width="0.35"/>')
     arrow(37.9, 80.0, 37.3, 80.6)
     out.append(f'<path d="M 35.9 83.3 c 0 -0.9 1.6 -0.9 1.6 0 c 0 0.9 1.6 0.9 1.6 0 c 0 -0.9 -1.6 -0.9 -1.6 0 '
                f'c 0 0.9 -1.6 0.9 -1.6 0 z" fill="none" stroke="{DIM}" stroke-width="0.4"/>')
-    text("COLOR", 64.4, 72.3, 5.0, rot=-40)
-    arrow(60.6, 75.0, 59.6, 76.0); arrow(68.8, 66.5, 70.0, 65.4)
+    text("COLOR", 65.0, 72.0, 5.0, rot=-40)
+    text_arrows("COLOR", 65.0, 72.0, 5.0, -40)
     pm(50.3, 58.6)
     for x in (8.9, 29.7, 70.9):
         pm(x, 88.4)
-    text("SIZE", 53.7, 80.2, 4.6)
+    text("SIZE", 53.7, 79.1, 4.6)
     text("SEND", 59.8, 94.0, 4.0, rot=55)
     text("PLEXUS", 6.3, 107.0, 4.6); text("DCY", 24.0, 107.0, 4.6)
     text("CV", 34.2, 106.0, 3.8, rot=-20); text("OUT", 36.6, 108.4, 3.2, rot=-20)
@@ -195,8 +207,8 @@ def build_panel():
     text("SKEW", 63.0, 121.2, 5.0, rot=-55)
     arrow(50.4, 117.2, 47.6, 120.0, DIM, 0.45); text("L", 50.6, 121.0, 2.6, fill=DIM)
     arrow(60.6, 109.4, 63.8, 106.4, DIM, 0.45); text("R", 65.6, 109.4, 2.6, fill=DIM)
-    line([(43.6, 102.4), (42.6, 102.4), (42.6, 106.2), (43.6, 106.2)], 0.35)
-    line([(60.8, 102.4), (59.8, 102.4), (59.8, 106.2), (60.8, 106.2)], 0.35)
+    line([(42.9, 102.2), (41.9, 102.2), (41.9, 106.4), (42.9, 106.4)], 0.35)
+    line([(60.1, 102.2), (59.1, 102.2), (59.1, 106.4), (60.1, 106.4)], 0.35)
 
     # marcos de los jacks de CV y aros
     for name, (kind, x, y) in LAYOUT.items():
