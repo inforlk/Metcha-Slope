@@ -5,3 +5,4 @@ dep/
 *.dll
 *.dylib
 tests/test_dsp
+tests/test_vitra

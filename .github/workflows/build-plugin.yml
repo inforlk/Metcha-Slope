@@ -1,4 +1,4 @@
-# Compila Metcha Slope para Windows, Linux y macOS (Intel y Apple Silicon)
+# Compila el plugin Metcha (Slope + Vitra) para Windows, Linux y macOS (Intel y Apple Silicon)
 # con el toolchain de la comunidad de VCV. Los .vcvplugin quedan como
 # artefactos de cada ejecución (pestaña Actions).
 name: Build VCV Rack Plugin
@@ -92,23 +92,22 @@ jobs:
           mkdir -p release
           find _artifacts -name '*.vcvplugin' -exec cp {} release/ \;
           cd release
-          for f in Metcha-*.vcvplugin; do [ -e "$f" ] && mv "$f" "MetchaSlope-${f#Metcha-}"; done
           ls -la
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           target_commitish: ${{ github.sha }}
-          name: Metcha Slope v${{ steps.version.outputs.version }}
+          name: Metcha v${{ steps.version.outputs.version }}
           body: |
-            Metcha Slope for VCV Rack 2.
+            Metcha plugin for VCV Rack 2: Metcha Slope (function generator) and Metcha Vitra (reverb / echo texturizer).
 
             Download the `.vcvplugin` for your system, copy it into the `plugins-<os>-<cpu>` folder of your Rack user folder (Help → Open user folder) and restart Rack.
 
-            - Windows: `MetchaSlope-*-win-x64.vcvplugin`
-            - Linux: `MetchaSlope-*-lin-x64.vcvplugin`
-            - macOS Apple Silicon: `MetchaSlope-*-mac-arm64.vcvplugin`
-            - macOS Intel: `MetchaSlope-*-mac-x64.vcvplugin`
+            - Windows: `Metcha-*-win-x64.vcvplugin`
+            - Linux: `Metcha-*-lin-x64.vcvplugin`
+            - macOS Apple Silicon: `Metcha-*-mac-arm64.vcvplugin`
+            - macOS Intel: `Metcha-*-mac-x64.vcvplugin`
 
             The source code is attached below as zip and tar.gz.
           files: release/*.vcvplugin

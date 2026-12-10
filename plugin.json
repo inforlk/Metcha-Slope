@@ -1,7 +1,7 @@
 {
   "slug": "Metcha",
   "name": "Metcha",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license": "GPL-3.0-or-later",
   "brand": "Metcha",
   "author": "Pablo",
@@ -17,7 +17,26 @@
       "slug": "MetchaSlope",
       "name": "Metcha Slope",
       "description": "Dual function generator: envelopes, LFOs, slew, mixer and analog logic",
-      "tags": ["Function Generator", "Envelope Generator", "LFO", "Slew Limiter", "Mixer", "Attenuator", "Logic"]
+      "tags": [
+        "Function Generator",
+        "Envelope Generator",
+        "LFO",
+        "Slew Limiter",
+        "Mixer",
+        "Attenuator",
+        "Logic"
+      ]
+    },
+    {
+      "slug": "MetchaVitra",
+      "name": "Metcha Vitra",
+      "description": "Stereo spatial texturizer: morphs between reverb and multi-tap echo",
+      "tags": [
+        "Reverb",
+        "Delay",
+        "Effect",
+        "Stereo"
+      ]
     }
   ]
 }
