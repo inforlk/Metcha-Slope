@@ -92,8 +92,13 @@ jobs:
           mkdir -p release
           find _artifacts -name '*.vcvplugin' -exec cp {} release/ \;
           cd release
-          for f in Metcha-*.vcvplugin; do [ -e "$f" ] && mv "$f" "MetchaSlope-${f#Metcha-}"; done
           ls -la
+      # La etiqueta v<versión> se mueve siempre a este commit, para que el
+      # "Source code (zip/tar.gz)" de la release coincida con los .vcvplugin.
+      - name: Move version tag to this commit
+        run: |
+          git tag -f v${{ steps.version.outputs.version }} ${{ github.sha }}
+          git push -f origin refs/tags/v${{ steps.version.outputs.version }}
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
@@ -101,7 +106,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Metcha Slope v${{ steps.version.outputs.version }}
           body: |
-            Metcha Slope for VCV Rack 2.
+            Metcha Slope for VCV Rack 2: dual function generator (envelopes, LFOs, slew, mix bus with SUM, INV and OR).
 
             Download the `.vcvplugin` for your system, copy it into the `plugins-<os>-<cpu>` folder of your Rack user folder (Help → Open user folder) and restart Rack.
 
