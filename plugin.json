@@ -7,11 +7,11 @@
   "author": "Pablo",
   "authorEmail": "",
   "authorUrl": "",
-  "pluginUrl": "",
-  "manualUrl": "",
-  "sourceUrl": "",
+  "pluginUrl": "https://github.com/inforlk/Metcha-Slope",
+  "manualUrl": "https://github.com/inforlk/Metcha-Slope/blob/main/docs/MANUAL.md",
+  "sourceUrl": "https://github.com/inforlk/Metcha-Slope",
   "donateUrl": "",
-  "changelogUrl": "",
+  "changelogUrl": "https://github.com/inforlk/Metcha-Slope/releases",
   "modules": [
     {
       "slug": "MetchaSlope",

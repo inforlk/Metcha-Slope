@@ -60,7 +60,7 @@ Black panel with hand-drawn white and gold artwork.
    ```
 3. DSP tests without opening Rack: `make test` (checks times, curves, thresholds, EOR/EOC, 1 kHz cycling and the bus).
 
-Every push to GitHub also builds all platforms with GitHub Actions (`.github/workflows/build-plugin.yml`); the `.vcvplugin` files are attached to each run as artifacts.
+Every push to GitHub builds all platforms with GitHub Actions (`.github/workflows/build-plugin.yml`); the `.vcvplugin` files are attached to each run as artifacts, and every push to `main` publishes or updates the release `v<plugin.json version>`.
 
 ## Files
 
